@@ -6,6 +6,7 @@ import (
 
 	"github.com/duke-git/lancet/v2/strutil"
 	"github.com/muety/wakapi/helpers"
+	"github.com/muety/wakapi/internal/reports"
 
 	"github.com/duke-git/lancet/v2/datetime"
 	"github.com/muety/wakapi/config"
@@ -22,6 +23,7 @@ func Init() {
 
 func DefaultTemplateFuncs() template.FuncMap {
 	return template.FuncMap{
+		"reportsEnabled": reports.Enabled,
 		"json":           utils.Json,
 		"date":           helpers.FormatDateHuman,
 		"datetime":       helpers.FormatDateTimeHuman,

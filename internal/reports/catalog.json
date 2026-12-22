@@ -1,0 +1,479 @@
+[
+  {
+    "slug": "personal",
+    "title": "Actividad personal",
+    "panels": [
+      {
+        "title": "Actividad diaria · horas",
+        "description": "",
+        "series": true,
+        "activity": true,
+        "sql": "select date_trunc('day',at,'America/Guatemala') as time,sum(s)/3600 as \"Horas\" from d group by 1 order by 1"
+      },
+      {
+        "title": "Resumen del período",
+        "description": "",
+        "series": false,
+        "activity": true,
+        "sql": "select round(sum(s)/3600,2) as \"Horas\",count(distinct username) as \"Personas\",count(distinct nullif(project,'')) as \"Proyectos\",count(distinct (at at time zone 'America/Guatemala')::date) filter(where s>0) as \"Días activos\" from d"
+      },
+      {
+        "title": "Tiempo por persona",
+        "description": "",
+        "series": false,
+        "activity": true,
+        "sql": "select coalesce(nullif(username,''),'Sin identificar') as \"Persona\",round(sum(s)/3600,3) as \"Horas\",round(100*sum(s)/nullif(sum(sum(s)) over(),0),1) as \"% del tiempo\" from d group by 1 order by 2 desc"
+      },
+      {
+        "title": "Tiempo por lenguaje",
+        "description": "",
+        "series": false,
+        "activity": true,
+        "sql": "select coalesce(nullif(language,''),'Sin identificar') as \"Lenguaje\",round(sum(s)/3600,3) as \"Horas\",round(100*sum(s)/nullif(sum(sum(s)) over(),0),1) as \"% del tiempo\" from d group by 1 order by 2 desc"
+      },
+      {
+        "title": "Tiempo por editor",
+        "description": "",
+        "series": false,
+        "activity": true,
+        "sql": "select coalesce(nullif(editor,''),'Sin identificar') as \"Editor\",round(sum(s)/3600,3) as \"Horas\",round(100*sum(s)/nullif(sum(sum(s)) over(),0),1) as \"% del tiempo\" from d group by 1 order by 2 desc"
+      },
+      {
+        "title": "Tiempo por sistema operativo",
+        "description": "",
+        "series": false,
+        "activity": true,
+        "sql": "select coalesce(nullif(os,''),'Sin identificar') as \"Sistema operativo\",round(sum(s)/3600,3) as \"Horas\",round(100*sum(s)/nullif(sum(sum(s)) over(),0),1) as \"% del tiempo\" from d group by 1 order by 2 desc"
+      },
+      {
+        "title": "Tiempo por computadora",
+        "description": "",
+        "series": false,
+        "activity": true,
+        "sql": "select coalesce(nullif(machine,''),'Sin identificar') as \"Computadora\",round(sum(s)/3600,3) as \"Horas\",round(100*sum(s)/nullif(sum(sum(s)) over(),0),1) as \"% del tiempo\" from d group by 1 order by 2 desc"
+      },
+      {
+        "title": "Tiempo por categoría",
+        "description": "",
+        "series": false,
+        "activity": true,
+        "sql": "select coalesce(nullif(category,''),'Sin identificar') as \"Categoría\",round(sum(s)/3600,3) as \"Horas\",round(100*sum(s)/nullif(sum(sum(s)) over(),0),1) as \"% del tiempo\" from d group by 1 order by 2 desc"
+      },
+      {
+        "title": "Tiempo por proyecto",
+        "description": "",
+        "series": false,
+        "activity": true,
+        "sql": "select coalesce(nullif(project,''),'Sin identificar') as \"Proyecto\",round(sum(s)/3600,3) as \"Horas\",round(100*sum(s)/nullif(sum(sum(s)) over(),0),1) as \"% del tiempo\" from d group by 1 order by 2 desc"
+      },
+      {
+        "title": "Tiempo por rama",
+        "description": "",
+        "series": false,
+        "activity": true,
+        "sql": "select coalesce(nullif(branch,''),'Sin identificar') as \"Rama\",round(sum(s)/3600,3) as \"Horas\",round(100*sum(s)/nullif(sum(sum(s)) over(),0),1) as \"% del tiempo\" from d group by 1 order by 2 desc"
+      },
+      {
+        "title": "Horas por franja del día · Guatemala",
+        "description": "Asignación según la hora de inicio del intervalo.",
+        "series": false,
+        "activity": true,
+        "sql": "select extract(hour from at at time zone 'America/Guatemala') as \"Hora inicial\",round(sum(s)/3600,2) as \"Horas\" from d group by 1 order by 1"
+      },
+      {
+        "title": "Días con mayor actividad",
+        "description": "",
+        "series": false,
+        "activity": true,
+        "sql": "select (at at time zone 'America/Guatemala')::date::text as \"Día\",round(sum(s)/3600,2) as \"Horas\" from d group by 1 order by 2 desc limit 10"
+      },
+      {
+        "title": "Promedio por día activo y mejor día",
+        "description": "",
+        "series": false,
+        "activity": true,
+        "sql": "select round(avg(h),2) as \"Promedio (h)\",round(max(h),2) as \"Mejor día (h)\" from (select sum(s)/3600 as h from d group by (at at time zone 'America/Guatemala')::date having sum(s)>0) x"
+      },
+      {
+        "title": "Cronología de actividad",
+        "description": "Los últimos 500 intervalos del rango seleccionado.",
+        "series": false,
+        "activity": true,
+        "sql": "select at as \"Inicio\",username as \"Persona\",project as \"Proyecto\",branch as \"Rama\",category as \"Categoría\",round(s,1) as \"Segundos\" from d where s>0 order by at desc limit 500"
+      },
+      {
+        "title": "Rachas de días activos",
+        "description": "Días consecutivos dentro del período seleccionado.",
+        "series": false,
+        "activity": true,
+        "sql": " ,days AS (select distinct username,(at at time zone 'America/Guatemala')::date AS active_date from d where s>0),runs as\n        (select *,active_date-row_number() over(partition by username order by active_date)::int as grp from days)\n        select username as \"Persona\",min(active_date)::text as \"Desde\",max(active_date)::text as \"Hasta\",count(*) as \"Días\" from runs group by username,grp order by 4 desc,3 desc"
+      },
+      {
+        "title": "Horas por semana y persona",
+        "description": "",
+        "series": true,
+        "activity": true,
+        "sql": "select date_trunc('week',at,'America/Guatemala') as time,username as metric,sum(s)/3600 as value from d group by 1,2 order by 1,2"
+      },
+      {
+        "title": "Horas por mes y proyecto",
+        "description": "",
+        "series": true,
+        "activity": true,
+        "sql": "select date_trunc('month',at,'America/Guatemala') as time,coalesce(nullif(project,''),'Sin identificar') as metric,sum(s)/3600 as value from d group by 1,2 order by 1,2"
+      }
+    ]
+  },
+  {
+    "slug": "proyectos",
+    "title": "Proyectos",
+    "panels": [
+      {
+        "title": "Actividad diaria · horas",
+        "description": "",
+        "series": true,
+        "activity": true,
+        "sql": "select date_trunc('day',at,'America/Guatemala') as time,sum(s)/3600 as \"Horas\" from d group by 1 order by 1"
+      },
+      {
+        "title": "Resumen del período",
+        "description": "",
+        "series": false,
+        "activity": true,
+        "sql": "select round(sum(s)/3600,2) as \"Horas\",count(distinct username) as \"Personas\",count(distinct nullif(project,'')) as \"Proyectos\",count(distinct (at at time zone 'America/Guatemala')::date) filter(where s>0) as \"Días activos\" from d"
+      },
+      {
+        "title": "Tiempo por proyecto",
+        "description": "",
+        "series": false,
+        "activity": true,
+        "sql": "select coalesce(nullif(project,''),'Sin identificar') as \"Proyecto\",round(sum(s)/3600,3) as \"Horas\",round(100*sum(s)/nullif(sum(sum(s)) over(),0),1) as \"% del tiempo\" from d group by 1 order by 2 desc"
+      },
+      {
+        "title": "Tiempo por rama",
+        "description": "",
+        "series": false,
+        "activity": true,
+        "sql": "select coalesce(nullif(branch,''),'Sin identificar') as \"Rama\",round(sum(s)/3600,3) as \"Horas\",round(100*sum(s)/nullif(sum(sum(s)) over(),0),1) as \"% del tiempo\" from d group by 1 order by 2 desc"
+      },
+      {
+        "title": "Tiempo por archivo o recurso",
+        "description": "",
+        "series": false,
+        "activity": true,
+        "sql": "select coalesce(nullif(entity,''),'Sin identificar') as \"Archivo o recurso\",round(sum(s)/3600,3) as \"Horas\",round(100*sum(s)/nullif(sum(sum(s)) over(),0),1) as \"% del tiempo\" from d group by 1 order by 2 desc"
+      },
+      {
+        "title": "Tiempo por lenguaje",
+        "description": "",
+        "series": false,
+        "activity": true,
+        "sql": "select coalesce(nullif(language,''),'Sin identificar') as \"Lenguaje\",round(sum(s)/3600,3) as \"Horas\",round(100*sum(s)/nullif(sum(sum(s)) over(),0),1) as \"% del tiempo\" from d group by 1 order by 2 desc"
+      },
+      {
+        "title": "Tiempo por persona",
+        "description": "",
+        "series": false,
+        "activity": true,
+        "sql": "select coalesce(nullif(username,''),'Sin identificar') as \"Persona\",round(sum(s)/3600,3) as \"Horas\",round(100*sum(s)/nullif(sum(sum(s)) over(),0),1) as \"% del tiempo\" from d group by 1 order by 2 desc"
+      },
+      {
+        "title": "Tiempo por categoría",
+        "description": "",
+        "series": false,
+        "activity": true,
+        "sql": "select coalesce(nullif(category,''),'Sin identificar') as \"Categoría\",round(sum(s)/3600,3) as \"Horas\",round(100*sum(s)/nullif(sum(sum(s)) over(),0),1) as \"% del tiempo\" from d group by 1 order by 2 desc"
+      },
+      {
+        "title": "Tiempo por editor",
+        "description": "",
+        "series": false,
+        "activity": true,
+        "sql": "select coalesce(nullif(editor,''),'Sin identificar') as \"Editor\",round(sum(s)/3600,3) as \"Horas\",round(100*sum(s)/nullif(sum(sum(s)) over(),0),1) as \"% del tiempo\" from d group by 1 order by 2 desc"
+      },
+      {
+        "title": "Tiempo por equipo",
+        "description": "",
+        "series": false,
+        "activity": true,
+        "sql": "select coalesce(nullif(team,''),'Sin identificar') as \"Equipo\",round(sum(s)/3600,3) as \"Horas\",round(100*sum(s)/nullif(sum(sum(s)) over(),0),1) as \"% del tiempo\" from d group by 1 order by 2 desc"
+      },
+      {
+        "title": "Horas por franja del día · Guatemala",
+        "description": "Asignación según la hora de inicio del intervalo.",
+        "series": false,
+        "activity": true,
+        "sql": "select extract(hour from at at time zone 'America/Guatemala') as \"Hora inicial\",round(sum(s)/3600,2) as \"Horas\" from d group by 1 order by 1"
+      },
+      {
+        "title": "Días con mayor actividad",
+        "description": "",
+        "series": false,
+        "activity": true,
+        "sql": "select (at at time zone 'America/Guatemala')::date::text as \"Día\",round(sum(s)/3600,2) as \"Horas\" from d group by 1 order by 2 desc limit 10"
+      },
+      {
+        "title": "Promedio por día activo y mejor día",
+        "description": "",
+        "series": false,
+        "activity": true,
+        "sql": "select round(avg(h),2) as \"Promedio (h)\",round(max(h),2) as \"Mejor día (h)\" from (select sum(s)/3600 as h from d group by (at at time zone 'America/Guatemala')::date having sum(s)>0) x"
+      },
+      {
+        "title": "Cronología de actividad",
+        "description": "Los últimos 500 intervalos del rango seleccionado.",
+        "series": false,
+        "activity": true,
+        "sql": "select at as \"Inicio\",username as \"Persona\",project as \"Proyecto\",branch as \"Rama\",category as \"Categoría\",round(s,1) as \"Segundos\" from d where s>0 order by at desc limit 500"
+      },
+      {
+        "title": "Rachas de días activos",
+        "description": "Días consecutivos dentro del período seleccionado.",
+        "series": false,
+        "activity": true,
+        "sql": " ,days AS (select distinct username,(at at time zone 'America/Guatemala')::date AS active_date from d where s>0),runs as\n        (select *,active_date-row_number() over(partition by username order by active_date)::int as grp from days)\n        select username as \"Persona\",min(active_date)::text as \"Desde\",max(active_date)::text as \"Hasta\",count(*) as \"Días\" from runs group by username,grp order by 4 desc,3 desc"
+      },
+      {
+        "title": "Horas por semana y persona",
+        "description": "",
+        "series": true,
+        "activity": true,
+        "sql": "select date_trunc('week',at,'America/Guatemala') as time,username as metric,sum(s)/3600 as value from d group by 1,2 order by 1,2"
+      },
+      {
+        "title": "Horas por mes y proyecto",
+        "description": "",
+        "series": true,
+        "activity": true,
+        "sql": "select date_trunc('month',at,'America/Guatemala') as time,coalesce(nullif(project,''),'Sin identificar') as metric,sum(s)/3600 as value from d group by 1,2 order by 1,2"
+      },
+      {
+        "title": "Tiempo por funcionalidad",
+        "description": "",
+        "series": false,
+        "activity": true,
+        "sql": "select coalesce(f.name,'Sin asignar') as \"Funcionalidad\",d.project as \"Proyecto\",round(sum(s)/3600,2) as \"Horas\" from d left join feature f on f.project=d.project and f.branch=d.branch group by 1,2 order by 3 desc"
+      }
+    ]
+  },
+  {
+    "slug": "equipos",
+    "title": "Equipos",
+    "panels": [
+      {
+        "title": "Actividad diaria · horas",
+        "description": "",
+        "series": true,
+        "activity": true,
+        "sql": "select date_trunc('day',at,'America/Guatemala') as time,sum(s)/3600 as \"Horas\" from d group by 1 order by 1"
+      },
+      {
+        "title": "Resumen del período",
+        "description": "",
+        "series": false,
+        "activity": true,
+        "sql": "select round(sum(s)/3600,2) as \"Horas\",count(distinct username) as \"Personas\",count(distinct nullif(project,'')) as \"Proyectos\",count(distinct (at at time zone 'America/Guatemala')::date) filter(where s>0) as \"Días activos\" from d"
+      },
+      {
+        "title": "Tiempo por equipo",
+        "description": "",
+        "series": false,
+        "activity": true,
+        "sql": "select coalesce(nullif(team,''),'Sin identificar') as \"Equipo\",round(sum(s)/3600,3) as \"Horas\",round(100*sum(s)/nullif(sum(sum(s)) over(),0),1) as \"% del tiempo\" from d group by 1 order by 2 desc"
+      },
+      {
+        "title": "Tiempo por persona",
+        "description": "",
+        "series": false,
+        "activity": true,
+        "sql": "select coalesce(nullif(username,''),'Sin identificar') as \"Persona\",round(sum(s)/3600,3) as \"Horas\",round(100*sum(s)/nullif(sum(sum(s)) over(),0),1) as \"% del tiempo\" from d group by 1 order by 2 desc"
+      },
+      {
+        "title": "Tiempo por proyecto",
+        "description": "",
+        "series": false,
+        "activity": true,
+        "sql": "select coalesce(nullif(project,''),'Sin identificar') as \"Proyecto\",round(sum(s)/3600,3) as \"Horas\",round(100*sum(s)/nullif(sum(sum(s)) over(),0),1) as \"% del tiempo\" from d group by 1 order by 2 desc"
+      },
+      {
+        "title": "Tiempo por lenguaje",
+        "description": "",
+        "series": false,
+        "activity": true,
+        "sql": "select coalesce(nullif(language,''),'Sin identificar') as \"Lenguaje\",round(sum(s)/3600,3) as \"Horas\",round(100*sum(s)/nullif(sum(sum(s)) over(),0),1) as \"% del tiempo\" from d group by 1 order by 2 desc"
+      },
+      {
+        "title": "Tiempo por categoría",
+        "description": "",
+        "series": false,
+        "activity": true,
+        "sql": "select coalesce(nullif(category,''),'Sin identificar') as \"Categoría\",round(sum(s)/3600,3) as \"Horas\",round(100*sum(s)/nullif(sum(sum(s)) over(),0),1) as \"% del tiempo\" from d group by 1 order by 2 desc"
+      },
+      {
+        "title": "Tiempo por editor",
+        "description": "",
+        "series": false,
+        "activity": true,
+        "sql": "select coalesce(nullif(editor,''),'Sin identificar') as \"Editor\",round(sum(s)/3600,3) as \"Horas\",round(100*sum(s)/nullif(sum(sum(s)) over(),0),1) as \"% del tiempo\" from d group by 1 order by 2 desc"
+      },
+      {
+        "title": "Horas por franja del día · Guatemala",
+        "description": "Asignación según la hora de inicio del intervalo.",
+        "series": false,
+        "activity": true,
+        "sql": "select extract(hour from at at time zone 'America/Guatemala') as \"Hora inicial\",round(sum(s)/3600,2) as \"Horas\" from d group by 1 order by 1"
+      },
+      {
+        "title": "Días con mayor actividad",
+        "description": "",
+        "series": false,
+        "activity": true,
+        "sql": "select (at at time zone 'America/Guatemala')::date::text as \"Día\",round(sum(s)/3600,2) as \"Horas\" from d group by 1 order by 2 desc limit 10"
+      },
+      {
+        "title": "Promedio por día activo y mejor día",
+        "description": "",
+        "series": false,
+        "activity": true,
+        "sql": "select round(avg(h),2) as \"Promedio (h)\",round(max(h),2) as \"Mejor día (h)\" from (select sum(s)/3600 as h from d group by (at at time zone 'America/Guatemala')::date having sum(s)>0) x"
+      },
+      {
+        "title": "Cronología de actividad",
+        "description": "Los últimos 500 intervalos del rango seleccionado.",
+        "series": false,
+        "activity": true,
+        "sql": "select at as \"Inicio\",username as \"Persona\",project as \"Proyecto\",branch as \"Rama\",category as \"Categoría\",round(s,1) as \"Segundos\" from d where s>0 order by at desc limit 500"
+      },
+      {
+        "title": "Rachas de días activos",
+        "description": "Días consecutivos dentro del período seleccionado.",
+        "series": false,
+        "activity": true,
+        "sql": " ,days AS (select distinct username,(at at time zone 'America/Guatemala')::date AS active_date from d where s>0),runs as\n        (select *,active_date-row_number() over(partition by username order by active_date)::int as grp from days)\n        select username as \"Persona\",min(active_date)::text as \"Desde\",max(active_date)::text as \"Hasta\",count(*) as \"Días\" from runs group by username,grp order by 4 desc,3 desc"
+      },
+      {
+        "title": "Horas por semana y persona",
+        "description": "",
+        "series": true,
+        "activity": true,
+        "sql": "select date_trunc('week',at,'America/Guatemala') as time,username as metric,sum(s)/3600 as value from d group by 1,2 order by 1,2"
+      },
+      {
+        "title": "Horas por mes y proyecto",
+        "description": "",
+        "series": true,
+        "activity": true,
+        "sql": "select date_trunc('month',at,'America/Guatemala') as time,coalesce(nullif(project,''),'Sin identificar') as metric,sum(s)/3600 as value from d group by 1,2 order by 1,2"
+      }
+    ]
+  },
+  {
+    "slug": "metas",
+    "title": "Metas personales",
+    "panels": [
+      {
+        "title": "Progreso del período actual",
+        "description": "",
+        "series": false,
+        "activity": false,
+        "sql": "select username as \"Persona\",name as \"Meta\",cadence as \"Período\",start_day::text as \"Desde\",minutes as \"Objetivo (min)\",round(actual,1) as \"Real (min)\",round(actual*100/minutes,1) as \"Avance (%)\",greatest(0,minutes-round(actual,1)) as \"Restan (min)\" from goal_progress where (@persona::text='' or username=@persona::text) and current_date>=start_day and current_date<end_day order by 1,2"
+      },
+      {
+        "title": "Historial de cumplimiento",
+        "description": "",
+        "series": false,
+        "activity": false,
+        "sql": "select username as \"Persona\",name as \"Meta\",cadence as \"Período\",start_day::text as \"Desde\",minutes as \"Objetivo (min)\",round(actual,1) as \"Real (min)\",round(actual*100/minutes,1) as \"Avance (%)\",greatest(0,minutes-round(actual,1)) as \"Restan (min)\",actual>=minutes as \"Cumplida\" from goal_progress where (@persona::text='' or username=@persona::text) and end_day::timestamp at time zone 'America/Guatemala' > @start_time::timestamptz and start_day::timestamp at time zone 'America/Guatemala' <= @end_time::timestamptz order by start_day desc,1,2"
+      },
+      {
+        "title": "Definiciones",
+        "description": "",
+        "series": false,
+        "activity": false,
+        "sql": "select username,name,cadence,minutes,project,language,since,until_date from goal where (@persona::text='' or username=@persona::text) order by username,name"
+      }
+    ]
+  },
+  {
+    "slug": "ia",
+    "title": "Asistencia con IA",
+    "panels": [
+      {
+        "title": "Cambios de líneas por día",
+        "description": "",
+        "series": true,
+        "activity": false,
+        "sql": "select date_trunc('day',at,'America/Guatemala') as time,sum(ai_lines) as \"IA\",sum(human_lines) as \"Humanos\"  from event e left join membership m using(username) where (at >= @start_time::timestamptz AND at < @end_time::timestamptz) and (@persona::text='' or username=@persona::text) AND (@equipo::text='' or coalesce(team,'Sin equipo')=@equipo::text) AND (@proyecto::text='' or project=@proyecto::text) group by 1 order by 1"
+      },
+      {
+        "title": "Uso reportado por proyecto",
+        "description": "",
+        "series": false,
+        "activity": false,
+        "sql": "select project as \"Grupo\",sum(added) as \"Añadidas\",sum(removed) as \"Eliminadas\",sum(ai_lines) as \"Cambios IA\",sum(human_lines) as \"Cambios humanos\",sum(inputs) as \"Tokens entrada\",sum(outputs) as \"Tokens salida\",sum(cached) as \"Tokens en caché\",sum(prompt_chars) as \"Caracteres en prompts\",count(distinct nullif(session,'')) as \"Sesiones IA\" from event e left join membership m using(username) where (at >= @start_time::timestamptz AND at < @end_time::timestamptz) and (@persona::text='' or username=@persona::text) AND (@equipo::text='' or coalesce(team,'Sin equipo')=@equipo::text) AND (@proyecto::text='' or project=@proyecto::text) group by 1 order by 1"
+      },
+      {
+        "title": "Uso reportado por persona",
+        "description": "",
+        "series": false,
+        "activity": false,
+        "sql": "select username as \"Grupo\",sum(added) as \"Añadidas\",sum(removed) as \"Eliminadas\",sum(ai_lines) as \"Cambios IA\",sum(human_lines) as \"Cambios humanos\",sum(inputs) as \"Tokens entrada\",sum(outputs) as \"Tokens salida\",sum(cached) as \"Tokens en caché\",sum(prompt_chars) as \"Caracteres en prompts\",count(distinct nullif(session,'')) as \"Sesiones IA\" from event e left join membership m using(username) where (at >= @start_time::timestamptz AND at < @end_time::timestamptz) and (@persona::text='' or username=@persona::text) AND (@equipo::text='' or coalesce(team,'Sin equipo')=@equipo::text) AND (@proyecto::text='' or project=@proyecto::text) group by 1 order by 1"
+      },
+      {
+        "title": "Uso reportado por modelo",
+        "description": "",
+        "series": false,
+        "activity": false,
+        "sql": "select model as \"Grupo\",sum(added) as \"Añadidas\",sum(removed) as \"Eliminadas\",sum(ai_lines) as \"Cambios IA\",sum(human_lines) as \"Cambios humanos\",sum(inputs) as \"Tokens entrada\",sum(outputs) as \"Tokens salida\",sum(cached) as \"Tokens en caché\",sum(prompt_chars) as \"Caracteres en prompts\",count(distinct nullif(session,'')) as \"Sesiones IA\" from event e left join membership m using(username) where (at >= @start_time::timestamptz AND at < @end_time::timestamptz) and (@persona::text='' or username=@persona::text) AND (@equipo::text='' or coalesce(team,'Sin equipo')=@equipo::text) AND (@proyecto::text='' or project=@proyecto::text) group by 1 order by 1"
+      },
+      {
+        "title": "Uso reportado por equipo",
+        "description": "",
+        "series": false,
+        "activity": false,
+        "sql": "select coalesce(team,'Sin equipo') as \"Grupo\",sum(added) as \"Añadidas\",sum(removed) as \"Eliminadas\",sum(ai_lines) as \"Cambios IA\",sum(human_lines) as \"Cambios humanos\",sum(inputs) as \"Tokens entrada\",sum(outputs) as \"Tokens salida\",sum(cached) as \"Tokens en caché\",sum(prompt_chars) as \"Caracteres en prompts\",count(distinct nullif(session,'')) as \"Sesiones IA\" from event e left join membership m using(username) where (at >= @start_time::timestamptz AND at < @end_time::timestamptz) and (@persona::text='' or username=@persona::text) AND (@equipo::text='' or coalesce(team,'Sin equipo')=@equipo::text) AND (@proyecto::text='' or project=@proyecto::text) group by 1 order by 1"
+      },
+      {
+        "title": "Adopción observada",
+        "description": "",
+        "series": false,
+        "activity": false,
+        "sql": "select count(distinct username) as \"Personas con eventos\", count(distinct username) filter(where coalesce(ai_lines,0)<>0 or coalesce(inputs,0)>0 or coalesce(outputs,0)>0 or nullif(session,'') is not null) as \"Personas con señales IA\", round(100.0*sum(abs(ai_lines))/nullif(sum(abs(ai_lines))+sum(abs(human_lines)),0),1) as \"% de cambios atribuidos a IA\"  from event e left join membership m using(username) where (at >= @start_time::timestamptz AND at < @end_time::timestamptz) and (@persona::text='' or username=@persona::text) AND (@equipo::text='' or coalesce(team,'Sin equipo')=@equipo::text) AND (@proyecto::text='' or project=@proyecto::text)"
+      },
+      {
+        "title": "Coste estimado según tarifas configuradas",
+        "description": "Supone entrada no cacheada, salida y caché como contadores separados. La tarifa configurada se aplica a todo el rango.",
+        "series": false,
+        "activity": false,
+        "sql": "select e.model as \"Modelo\",case when p.model is null then 'Sin tarifa' else 'Configurada' end as \"Tarifa\",\n        round(sum(coalesce(inputs,0)*input_usd_m+coalesce(outputs,0)*output_usd_m+coalesce(cached,0)*cached_usd_m)/1000000,4) as \"USD estimados\"  from event e left join membership m using(username) left join model_price p on p.model=e.model where (at >= @start_time::timestamptz AND at < @end_time::timestamptz) and (@persona::text='' or username=@persona::text) AND (@equipo::text='' or coalesce(team,'Sin equipo')=@equipo::text) AND (@proyecto::text='' or project=@proyecto::text) and nullif(e.model,'') is not null group by e.model,p.model"
+      }
+    ]
+  },
+  {
+    "slug": "git",
+    "title": "Commits y pull requests",
+    "panels": [
+      {
+        "title": "Tiempo estimado por commit",
+        "description": "Asocia el intervalo al siguiente commit conocido del mismo autor, proyecto y rama dentro de 24 h. Agrupa por inicio del intervalo.",
+        "series": false,
+        "activity": false,
+        "sql": "select r.project as \"Proyecto\",r.sha as \"Commit\",r.username as \"Persona\",round(sum(r.seconds)/60,1) as \"Minutos\" from revision_time r left join membership m using(username) where (r.at >= @start_time::timestamptz AND r.at < @end_time::timestamptz) and (@persona::text='' or username=@persona::text) AND (@equipo::text='' or coalesce(team,'Sin equipo')=@equipo::text) AND (@proyecto::text='' or r.project=@proyecto::text) group by 1,2,3 order by max(r.at) desc"
+      },
+      {
+        "title": "Tiempo estimado por pull request",
+        "description": "Un commit puede pertenecer a varios PR. El total de los PR puede incluir tiempo compartido.",
+        "series": false,
+        "activity": false,
+        "sql": "select r.project as \"Proyecto\",pc.number as \"PR\",round(sum(r.seconds)/60,1) as \"Minutos\" from revision_time r join pull_commit pc on pc.project=r.project and pc.sha=r.sha left join membership m using(username) where (r.at >= @start_time::timestamptz AND r.at < @end_time::timestamptz) and (@persona::text='' or username=@persona::text) AND (@equipo::text='' or coalesce(team,'Sin equipo')=@equipo::text) AND (@proyecto::text='' or r.project=@proyecto::text) group by 1,2 order by 1,2 desc"
+      },
+      {
+        "title": "Ciclo de los pull requests",
+        "description": "Todos los PR del proyecto por fecha de apertura. Los filtros de persona y equipo se aplican a las estimaciones de actividad.",
+        "series": false,
+        "activity": false,
+        "sql": "select project as \"Proyecto\",number as \"PR\",branch as \"Rama\",state as \"Estado\",opened as \"Apertura\",merged as \"Integración\",round(extract(epoch from coalesce(merged,closed,now())-opened)/3600,2) as \"Horas transcurridas\" from pull_request where (opened >= @start_time::timestamptz AND opened < @end_time::timestamptz) and (@proyecto::text='' or project=@proyecto::text) order by opened desc"
+      }
+    ]
+  }
+]

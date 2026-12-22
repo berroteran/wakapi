@@ -1,0 +1,7 @@
+[Unit]
+Description=Actualizar las métricas Git por hora
+[Timer]
+OnBootSec=5min
+OnUnitInactiveSec=1h
+[Install]
+WantedBy=timers.target

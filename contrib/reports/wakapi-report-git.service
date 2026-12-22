@@ -1,0 +1,13 @@
+[Unit]
+Description=Actualizar commits y pull requests de los repositorios configurados
+After=network-online.target postgresql.service
+[Service]
+User=wakapi
+Group=wakapi
+Type=oneshot
+ExecStart=/usr/local/libexec/wakapi-report-config github
+TimeoutStartSec=10min
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectHome=yes
+ProtectSystem=strict

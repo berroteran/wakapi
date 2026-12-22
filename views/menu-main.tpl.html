@@ -22,6 +22,10 @@
         <span class="text-foreground hidden lg:inline-block">Projects</span>
     </a>
 
+    {{ if and reportsEnabled .SharedLoggedInViewModel.User .SharedLoggedInViewModel.User.IsAdmin }}
+    <a class="menu-item" href="reports">Reportes</a>
+    {{ end }}
+
     {{ if false }}
     <div class="menu-item hidden sm:flex imp:cursor-not-allowed">
         <span class="iconify inline text-2xl text-muted" data-icon="bi:people-fill"></span>

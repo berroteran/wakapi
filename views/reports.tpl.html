@@ -1,0 +1,48 @@
+<!DOCTYPE html><html lang="es">
+{{template "head.tpl.html" .}}
+<body class="bg-background text-foreground p-4 pt-10 max-w-screen-xl mx-auto">
+{{template "menu-main.tpl.html" .}}
+<main class="mt-10" id="native-reports">
+<link rel="stylesheet" href="assets/css/reports.css">
+<h1 class="h1">Reportes de desarrollo</h1>
+<nav aria-label="Secciones de reportes" class="report-tabs">{{range .Sections}}
+<a href="reports?section={{.Slug}}&amp;from={{$.From}}&amp;to={{$.To}}&amp;persona={{$.Person}}&amp;proyecto={{$.Project}}&amp;equipo={{$.Team}}" {{if eq .Slug $.Section.Slug}}aria-current="page"{{end}}>{{.Title}}</a>
+{{end}}</nav>
+<form class="report-filters" method="get" action="reports">
+<input type="hidden" name="section" value="{{.Section.Slug}}">
+<label>Informe<select name="panel">{{range $i,$p := .Section.Panels}}<option value="{{$i}}" {{if eq $i $.Number}}selected{{end}}>{{$p.Title}}</option>{{end}}</select></label>
+<label>Desde<input type="date" required name="from" value="{{.From}}"></label>
+<label>Hasta<input type="date" required name="to" value="{{.To}}"></label>
+<label>Persona<input name="persona" value="{{.Person}}" placeholder="Todas"></label>
+{{if ne .Section.Slug "metas"}}<label>Proyecto<input name="proyecto" value="{{.Project}}" placeholder="Todos"></label>
+<label>Equipo<input name="equipo" value="{{.Team}}" placeholder="Todos"></label>{{end}}
+<button class="btn-primary">Ver informe</button>
+</form>
+<article class="report-result">
+<h2 class="h2">{{.Panel.Title}}</h2>
+{{if .Panel.Description}}<p>{{.Panel.Description}}</p>{{end}}
+{{if .Error}}<p role="alert">{{.Error}}</p>{{else if .Data.Rows}}
+<div id="report-plot" hidden><canvas aria-label="{{.Panel.Title}}"></canvas></div>
+<div class="report-table"><table data-series="{{.Panel.Series}}"><thead><tr>{{range .Data.Columns}}<th scope="col">{{.}}</th>{{end}}</tr></thead>
+<tbody>{{range .Data.Rows}}<tr>{{range .}}<td>{{.}}</td>{{end}}</tr>{{end}}</tbody></table></div>
+{{if .Data.Truncated}}<p>Se muestran las primeras 500 filas. Acota el período o los filtros para ver más detalle.</p>{{end}}
+{{else}}<p>Sin datos para esta selección.</p>{{end}}
+</article>
+{{if eq .Section.Slug "metas"}}
+<details class="report-result"><summary>Crear o actualizar una meta</summary>
+<form method="post" action="reports" class="report-filters">
+<input type="hidden" name="action" value="metas">
+<label>Usuario Wakapi<input required name="username" value="{{.User.ID}}"></label>
+<label>Nombre de la meta<input required name="name"></label>
+<label>Período<select name="period"><option value="day">Diario</option><option value="week">Semanal</option></select></label>
+<label>Minutos por período<input required type="number" min="1" max="10080" name="minutes"></label>
+<label>Fecha de inicio<input required type="date" name="since" value="{{.To}}"></label>
+<label>Proyecto opcional<input name="project"></label><label>Lenguaje opcional<input name="language"></label>
+<button class="btn-primary">Guardar meta</button></form></details>{{end}}
+{{if eq .Section.Slug "equipos"}}
+<details class="report-result"><summary>Asignar una persona a un equipo</summary>
+<form method="post" action="reports" class="report-filters">
+<input type="hidden" name="action" value="equipos">
+<label>Usuario Wakapi<input required name="username"></label><label>Equipo<input required name="team"></label>
+<button class="btn-primary">Guardar equipo</button></form></details>{{end}}
+</main>{{template "foot.tpl.html" .}}<script defer src="assets/js/reports.js"></script></body></html>

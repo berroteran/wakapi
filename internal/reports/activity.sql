@@ -1,0 +1,2 @@
+WITH d AS (SELECT *, greatest(0,extract(epoch from least(at+seconds*interval '1 second',@end_time::timestamptz)-greatest(at,@start_time::timestamptz))) AS s
+    FROM activity WHERE at < @end_time::timestamptz AND at+seconds*interval '1 second' >= @start_time::timestamptz AND (@persona::text='' or username=@persona::text) AND (@equipo::text='' or team=@equipo::text) AND (@proyecto::text='' or project=@proyecto::text))

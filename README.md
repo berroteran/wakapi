@@ -13,6 +13,8 @@
 
 <h3 align="center">A minimalist, self-hosted WakaTime-compatible backend for coding statistics.</h3>
 
+**Fork extension:** [Native development reports, goals and teams](contrib/reports/README.md).
+
 <div align="center">
   <h3>
     <a href="https://wakapi.dev">Website</a>

@@ -1,0 +1,7 @@
+[Unit]
+Description=Sincronizar la actividad de programación cada cinco minutos
+[Timer]
+OnBootSec=2m
+OnUnitInactiveSec=5m
+[Install]
+WantedBy=timers.target

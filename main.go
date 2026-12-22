@@ -1,6 +1,7 @@
 package main
 
 import (
+	"context"
 	"embed"
 	"flag"
 	"io/fs"
@@ -27,6 +28,7 @@ import (
 	"gorm.io/gorm/logger"
 
 	conf "github.com/muety/wakapi/config"
+	"github.com/muety/wakapi/internal/reports"
 	"github.com/muety/wakapi/middlewares"
 	"github.com/muety/wakapi/migrations"
 	"github.com/muety/wakapi/repositories"
@@ -305,6 +307,15 @@ func main() {
 	summaryHandler.RegisterRoutes(rootRouter)
 	leaderboardHandler.RegisterRoutes(rootRouter)
 	projectsHandler.RegisterRoutes(rootRouter)
+	if reports.Enabled() {
+		reportStore, err := reports.Open(context.Background())
+		if err != nil {
+			slog.Error("invalid native reports configuration")
+			os.Exit(1)
+		}
+		defer reportStore.Close()
+		routes.RegisterReports(rootRouter, userService, reportStore)
+	}
 	settingsHandler.RegisterRoutes(rootRouter)
 	subscriptionHandler.RegisterRoutes(rootRouter)
 	miscHandler.RegisterRoutes(rootRouter)
